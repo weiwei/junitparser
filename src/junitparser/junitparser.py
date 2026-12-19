@@ -572,7 +572,7 @@ class TestSuite(Element):
         if self == other:
             # Merge the two testsuites
             result = deepcopy(self)
-            for case in other:
+            for case in other.iterchildren(other.testcase):
                 result._add_testcase_no_update_stats(deepcopy(case))
             for suite in other.testsuites():
                 result.add_testsuite(deepcopy(suite))
@@ -586,7 +586,7 @@ class TestSuite(Element):
 
     def __iadd__(self, other):
         if self == other:
-            for case in other:
+            for case in other.iterchildren(other.testcase):
                 self._add_testcase_no_update_stats(deepcopy(case))
             for suite in other.testsuites():
                 self.add_testsuite(deepcopy(suite))
