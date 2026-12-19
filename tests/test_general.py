@@ -381,6 +381,31 @@ class Test_JunitXml:
         assert len(list(iter(suite1))) == 2
         assert len(list(iter(suite1.testsuites()))) == 1
 
+    @pytest.mark.parametrize("in_place", [False, True])
+    def test_merge_counts_nested_cases_once(self, in_place):
+        left = TestSuite.fromstring(
+            '<testsuite name="suite"><testcase name="a" time="1"/></testsuite>'
+        )
+        right = TestSuite.fromstring(
+            """<testsuite name="suite">
+                <testcase name="b" time="2"/>
+                <testsuite name="child">
+                    <testcase name="c" time="4"><failure/></testcase>
+                </testsuite>
+            </testsuite>"""
+        )
+
+        if in_place:
+            left += right
+            merged = left
+        else:
+            merged = left + right
+
+        assert (merged.tests, merged.failures, merged.time) == (3, 1, 7)
+        assert [case.name for case in merged.iterchildren(TestCase)] == ["a", "b"]
+        (child,) = merged.testsuites()
+        assert [case.name for case in child] == ["c"]
+
     def test_add_two_different_suites(self):
         suite1 = TestSuite(name="suite1")
         case1 = TestCase(name="case1")
