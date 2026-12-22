@@ -245,17 +245,22 @@ class JUnitXml(junitparser.JUnitXml):
 
     testsuite = TestSuite
 
-    def update_statistics(self):
-        """Update test count, time, etc."""
+    def update_statistics(self, *, preserve_time: bool = False):
+        """Refresh counts; set *preserve_time* to leave XML time attributes alone."""
         time = 0
         tests = failures = errors = 0
         for suite in self:
-            suite.update_statistics()
+            if preserve_time:
+                suite.update_statistics(preserve_time=True)
+            else:
+                suite.update_statistics()
             tests += suite.tests
             failures += suite.failures
             errors += suite.errors
-            time += suite.time
+            if not preserve_time:
+                time += suite.time
         self.tests = tests
         self.failures = failures
         self.errors = errors
-        self.time = round(time, 3)
+        if not preserve_time:
+            self.time = round(time, 3)
