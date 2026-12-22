@@ -53,7 +53,7 @@ def test_refresh_counts_without_changing_reported_times(xml_class):
     report = xml_class.fromstring(
         '<testsuites time="4.0000"><testsuite time="3.50">'
         '<testcase time="3"><failure/></testcase><testcase time="3"/>'
-        '</testsuite><testsuite><testcase><error/></testcase></testsuite></testsuites>'
+        "</testsuite><testsuite><testcase><error/></testcase></testsuite></testsuites>"
     )
     report.update_statistics(preserve_time=True)
     first, second = report
