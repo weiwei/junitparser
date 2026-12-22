@@ -94,6 +94,22 @@ You have some existing junit.xml files, and you want to modify the content.
             # handle cases
     xml.write() # Writes back to file
 
+A parallel test runner may record elapsed time on a suite; this need not equal
+the sum of its testcase times. Parsing the file alone preserves the reported value.
+If you change case results and need to refresh the counts without replacing
+the recorded times, use:
+
+.. code-block:: python
+
+    xml.update_statistics(preserve_time=True)
+    xml.write()
+
+This preserves existing suite and root time attributes (including an absent
+attribute) during this call. Other operations, such as adding cases or
+reading missing statistics, can still recalculate times. This does not
+reconstruct elapsed time after a merge or undo an earlier recalculation. With no argument, ``update_statistics()`` continues to
+sum testcase durations.
+
 It is also possible to use a custom parser. For example lxml provides a plethora
 of parsing options_. We can use them this way:
 

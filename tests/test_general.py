@@ -22,6 +22,8 @@ from src.junitparser import (
     TestSuite,
 )
 
+from src.junitparser.xunit2 import JUnitXml as XUnit2Xml
+
 try:
     from lxml import etree as expected_lxml_etree
 
@@ -44,6 +46,25 @@ class Test_XmlPackage:
         from src.junitparser.junitparser import etree as actual_etree
 
         assert actual_etree == expected_lxml_etree
+
+
+@pytest.mark.parametrize("xml_class", [JUnitXml, XUnit2Xml])
+def test_refresh_counts_without_changing_reported_times(xml_class):
+    report = xml_class.fromstring(
+        '<testsuites time="4.0000"><testsuite time="3.50">'
+        '<testcase time="3"><failure/></testcase><testcase time="3"/>'
+        '</testsuite><testsuite><testcase><error/></testcase></testsuite></testsuites>'
+    )
+    report.update_statistics(preserve_time=True)
+    first, second = report
+    assert (report.tests, report.failures, report.errors) == (3, 1, 1)
+    assert (first.tests, first.failures, second.errors) == (2, 1, 1)
+    saved = etree.fromstring(report.tostring())
+    assert saved.get("time") == "4.0000"
+    assert [suite.get("time") for suite in saved] == ["3.50", None]
+
+    report.update_statistics()
+    assert (report.time, first.time, second.time) == (6, 6, 0)
 
 
 class Test_MergeSuiteCounts:
