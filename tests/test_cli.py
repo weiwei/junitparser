@@ -38,6 +38,33 @@ def test_verify_with_glob():
     assert ret == 1
 
 
+@pytest.mark.parametrize("command", ["merge", "verify"])
+def test_unmatched_globs_are_an_error(command, tmp_path, capsys):
+    output = tmp_path / "merged.xml"
+    args = [command, "--glob", str(tmp_path / "report-*.xml")]
+    if command == "merge":
+        args.append(str(output))
+
+    with pytest.raises(SystemExit) as error:
+        cli.main(args)
+
+    assert error.value.code == 2
+    assert (
+        "no XML reports matched the supplied glob patterns" in capsys.readouterr().err
+    )
+    assert not output.exists()
+
+
+def test_verify_with_matched_and_unmatched_globs(tmp_path):
+    args = [
+        "verify",
+        "--glob",
+        str(tmp_path / "report-*.xml"),
+        str(DATA_DIR / "no_fails.xml"),
+    ]
+    assert cli.main(args) == 0
+
+
 class Test_CommandlineOptions:
     @classmethod
     def setup_class(cls):

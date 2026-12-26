@@ -81,12 +81,16 @@ def _parser(prog_name=None):  # pragma: no cover
 
 def main(args=None, prog_name=None):
     """CLI's main runner."""
-    args = _parser(prog_name=prog_name).parse_args(args)
-    paths = (
-        chain.from_iterable(iglob(path) for path in args.paths)
-        if args.paths_are_globs
-        else args.paths
-    )
+    parser = _parser(prog_name=prog_name)
+    args = parser.parse_args(args)
+    paths = args.paths
+    if args.paths_are_globs:
+        matches = chain.from_iterable(iglob(path) for path in args.paths)
+        first = next(matches, None)
+        if first is None:
+            parser.error("no XML reports matched the supplied glob patterns")
+        paths = chain((first,), matches)
+
     if args.command == "merge":
         return merge(paths, args.output, args.suite_name)
     if args.command == "verify":
