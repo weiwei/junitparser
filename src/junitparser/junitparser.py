@@ -786,7 +786,7 @@ class JUnitXml(Element):
         return cls.fromroot(root_elem)
 
     @classmethod
-    def fromfile(cls, file: str | IO, parse_func=None) -> "JUnitXml":
+    def fromfile(cls, file: str | Path | IO, parse_func=None) -> "JUnitXml":
         """
         Construct JUnit objects from an XML file.
 
@@ -803,7 +803,7 @@ class JUnitXml(Element):
             tree = etree.parse(file)  # nosec
         root_elem = tree.getroot()
         instance = cls.fromroot(root_elem)
-        instance.filepath = file if isinstance(file, str) else None
+        instance.filepath = str(file) if isinstance(file, (str, Path)) else None
         return instance
 
     def write(self, file_or_filename: str | IO | None = None, *, pretty: bool = False):
