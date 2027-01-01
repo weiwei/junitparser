@@ -601,10 +601,19 @@ class TestSuite(Element):
 
     def remove_testcase(self, testcase: TestCase):
         """Remove testcase *testcase* from the testsuite."""
-        for case in self:
+        self._remove_testcase(testcase)
+
+    def _remove_testcase(self, testcase: TestCase) -> bool:
+        for case in self.iterchildren(self.testcase):
             if case == testcase:
-                super().remove(case)
+                self._elem.remove(case._elem)
                 self.update_statistics()
+                return True
+        for suite in self.testsuites():
+            if suite._remove_testcase(testcase):
+                self.update_statistics()
+                return True
+        return False
 
     def update_statistics(self):
         """Update test count and test time."""
